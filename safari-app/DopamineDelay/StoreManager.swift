@@ -9,6 +9,11 @@ final class StoreManager: ObservableObject {
     static let monthlyID = "com.kailietech.dopaminedelay.pro.monthly"
     static let yearlyID  = "com.kailietech.dopaminedelay.pro.yearly"
 
+    /// App Group shared by the app and the extension (enable in both targets'
+    /// Signing & Capabilities). If Xcode rejects the "group." prefix on macOS,
+    /// use "<TEAMID>.com.kailietech.dopaminedelay" here and in both targets.
+    static let appGroupID = "group.com.kailietech.dopaminedelay"
+
     private static let productIDs: Set<String> = [monthlyID, yearlyID]
 
     @Published private(set) var products: [Product] = []
@@ -92,6 +97,6 @@ final class StoreManager: ObservableObject {
             deliverImmediately: true
         )
 
-        UserDefaults(suiteName: "group.com.kailietech.dopaminedelay")?.set(isPro, forKey: "isProActive")
+        UserDefaults(suiteName: Self.appGroupID)?.set(isPro, forKey: "isProActive")
     }
 }

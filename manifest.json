@@ -3,7 +3,7 @@
   "name": "Dopamine Delay",
   "version": "1.0.0",
   "description": "A pause-before-purchase companion for ADHD brains. Intercepts online checkouts with a brief, voluntary pause — grounded in dopamine reward deficit research.",
-  "permissions": ["storage", "activeTab"],
+  "permissions": ["storage", "activeTab", "nativeMessaging"],
   "host_permissions": [
     "https://*.supabase.co/*"
   ],

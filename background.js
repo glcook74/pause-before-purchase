@@ -163,10 +163,66 @@ function extractHostname(url) {
   }
 }
 
+// ===== PRO / APPLE IN-APP PURCHASE BRIDGE =====
+
+// Where Chrome users go to buy Pro (Stripe lives on the website).
+const UPGRADE_URL = 'https://dopaminedelay.com/pricing.html';
+
+// Must match the Safari extension's bundle identifier set in Xcode.
+const NATIVE_APP_ID = 'com.kailietech.dopaminedelay.Extension';
+
+// Only Safari exposes sendNativeMessage. (browser-polyfill isn't loaded here,
+// so check both the browser and chrome namespaces.)
+function getNativeMessenger() {
+  if (typeof browser !== 'undefined' && browser.runtime &&
+      typeof browser.runtime.sendNativeMessage === 'function') {
+    return (msg) => browser.runtime.sendNativeMessage(NATIVE_APP_ID, msg);
+  }
+  return null;
+}
+
+async function checkProWithApple() {
+  const send = getNativeMessenger();
+  if (!send) return { isPro: null, source: 'unavailable' };
+  try {
+    const response = await send({ action: 'getProStatus' });
+    return { isPro: response && response.isPro === true, source: 'apple' };
+  } catch (err) {
+    console.warn('DD: native message failed', err);
+    return { isPro: null, source: 'error' };
+  }
+}
+
+async function openUpgradePath() {
+  const send = getNativeMessenger();
+  if (send) {
+    // Safari: ask the Mac app to open its purchase screen (Apple IAP).
+    try {
+      await send({ action: 'openApp' });
+      return { opened: 'app' };
+    } catch (err) {
+      console.warn('DD: could not open container app', err);
+    }
+  }
+  // Chrome / fallback: open the website pricing page.
+  await chrome.tabs.create({ url: UPGRADE_URL });
+  return { opened: 'web' };
+}
+
 /**
  * Handle messages from content scripts and popup.
  */
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === 'DD_CHECK_PRO') {
+    checkProWithApple().then(sendResponse);
+    return true;
+  }
+
+  if (message.type === 'DD_OPEN_UPGRADE' || message.type === 'DD_OPEN_CONTAINER_APP') {
+    openUpgradePath().then(sendResponse);
+    return true;
+  }
+
   if (message.type === 'DD_CHECK_CHECKOUT') {
     const result = isCheckoutURL(message.url);
     sendResponse({ isCheckout: result });

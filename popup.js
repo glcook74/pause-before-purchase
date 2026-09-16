@@ -141,17 +141,30 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const badge = document.getElementById('dd-pro-badge');
     const form = document.getElementById('dd-pro-form');
+    const appleBox = document.getElementById('dd-pro-apple');
     const activated = document.getElementById('dd-pro-activated');
+    const onSafari = (typeof DDProStatus !== 'undefined' && DDProStatus.isSafari);
 
     if (isPro) {
       badge.style.display = 'inline-block';
       form.style.display = 'none';
+      if (appleBox) appleBox.style.display = 'none';
       activated.style.display = 'block';
     } else {
       badge.style.display = 'none';
-      form.style.display = 'block';
+      // On Safari, Apple requires purchases to go through In-App Purchase,
+      // so we show the App Store upgrade button and hide the licence-key box.
+      form.style.display = onSafari ? 'none' : 'block';
+      if (appleBox) appleBox.style.display = onSafari ? 'block' : 'none';
       activated.style.display = 'none';
     }
+  }
+
+  const appleUpgradeBtn = document.getElementById('dd-apple-upgrade-btn');
+  if (appleUpgradeBtn) {
+    appleUpgradeBtn.addEventListener('click', () => {
+      if (typeof DDProStatus !== 'undefined') DDProStatus.openUpgrade();
+    });
   }
 
   document.getElementById('dd-activate-btn').addEventListener('click', async () => {

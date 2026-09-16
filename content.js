@@ -443,8 +443,7 @@
       `;
     } else {
       const remaining_count = DDAlternatives.LIBRARY.length - altCount;
-      const isSafariBrowser = (typeof DDProStatus !== 'undefined' && DDProStatus.isSafari);
-      const unlockLabel = isSafariBrowser ? 'Unlock Pro' : 'Unlock Pro';
+      const unlockLabel = 'Unlock Pro';
       proSectionHTML = `
         <div class="dd-locked-card">
           <span class="dd-locked-icon">⭐</span>
@@ -513,11 +512,11 @@
     const unlockBtn = document.getElementById('dd-unlock-pro-btn');
     if (unlockBtn) {
       unlockBtn.addEventListener('click', () => {
-        const isSafariBrowser = (typeof DDProStatus !== 'undefined' && DDProStatus.isSafari);
-        if (isSafariBrowser) {
-          chrome.runtime.sendMessage({ type: 'DD_OPEN_CONTAINER_APP' });
+        // Background script decides: Mac app (Safari / Apple IAP) or pricing page (Chrome)
+        if (typeof DDProStatus !== 'undefined') {
+          DDProStatus.openUpgrade();
         } else {
-          chrome.runtime.openOptionsPage();
+          chrome.runtime.sendMessage({ type: 'DD_OPEN_UPGRADE' });
         }
       });
     }

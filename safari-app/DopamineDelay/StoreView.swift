@@ -1,5 +1,6 @@
 import SwiftUI
 import StoreKit
+import AppKit
 
 struct StoreView: View {
 
@@ -46,10 +47,10 @@ struct StoreView: View {
                 .multilineTextAlignment(.center)
 
             Button("Manage Subscription") {
-                if let windowScene = NSApplication.shared.keyWindow?.windowScene {
-                    Task {
-                        try? await AppStore.showManageSubscriptions(in: windowScene)
-                    }
+                // macOS: AppStore.showManageSubscriptions(in:) is iOS-only,
+                // so open the App Store subscriptions page instead.
+                if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                    NSWorkspace.shared.open(url)
                 }
             }
             .buttonStyle(.link)

@@ -13,6 +13,11 @@ struct DopamineDelayApp: App {
                     await store.loadProducts()
                     await store.refreshProStatus()
                 }
+                // Opened via dopaminedelay://upgrade from the Safari extension.
+                // The window shows the Pro section, so just bring the app forward.
+                .onOpenURL { _ in
+                    NSApplication.shared.activate(ignoringOtherApps: true)
+                }
         }
     }
 }
