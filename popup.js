@@ -135,10 +135,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ===== PRO LICENCE =====
   async function loadProStatus() {
-    const result = await new Promise(resolve => {
-      chrome.storage.local.get('dd_pro', resolve);
-    });
-    const isPro = result.dd_pro === true;
+    const isPro = (typeof DDProStatus !== 'undefined')
+      ? await DDProStatus.isPro()
+      : (await new Promise(r => chrome.storage.local.get('dd_pro', r))).dd_pro === true;
 
     const badge = document.getElementById('dd-pro-badge');
     const form = document.getElementById('dd-pro-form');

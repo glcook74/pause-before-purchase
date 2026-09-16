@@ -416,11 +416,10 @@
     const profile = await DDStorage.getProfile();
     const pauseDuration = await DDStorage.getEffectivePauseDuration(productInfo.price);
 
-    // Check Pro status
-    const proData = await new Promise(resolve => {
-      chrome.storage.local.get('dd_pro', result => resolve(result));
-    });
-    const isPro = proData.dd_pro === true;
+    // Check Pro status (licence key, Apple IAP, or cached flag)
+    const isPro = (typeof DDProStatus !== 'undefined')
+      ? await DDProStatus.isPro()
+      : (await new Promise(r => chrome.storage.local.get('dd_pro', r))).dd_pro === true;
 
     const altCount = isPro ? 4 : 3;
     const alternatives = DDAlternatives.getAlternatives(altCount, profile);
@@ -444,11 +443,13 @@
       `;
     } else {
       const remaining_count = DDAlternatives.LIBRARY.length - altCount;
+      const isSafariBrowser = (typeof DDProStatus !== 'undefined' && DDProStatus.isSafari);
+      const unlockLabel = isSafariBrowser ? 'Unlock Pro' : 'Unlock Pro';
       proSectionHTML = `
         <div class="dd-locked-card">
           <span class="dd-locked-icon">⭐</span>
           <span class="dd-locked-text">Pro — ${remaining_count} more activities + your personalised picks</span>
-          <a href="https://buy.stripe.com/test_dopamine_delay_pro" target="_blank" class="dd-locked-btn">Unlock Pro — £4.99/month</a>
+          <button class="dd-locked-btn" id="dd-unlock-pro-btn">${unlockLabel}</button>
         </div>
       `;
     }
@@ -507,6 +508,19 @@
         }
       }
     }, 1000);
+
+    // Pro unlock button
+    const unlockBtn = document.getElementById('dd-unlock-pro-btn');
+    if (unlockBtn) {
+      unlockBtn.addEventListener('click', () => {
+        const isSafariBrowser = (typeof DDProStatus !== 'undefined' && DDProStatus.isSafari);
+        if (isSafariBrowser) {
+          chrome.runtime.sendMessage({ type: 'DD_OPEN_CONTAINER_APP' });
+        } else {
+          chrome.runtime.openOptionsPage();
+        }
+      });
+    }
 
     // Alternative tiles — +10 points for engaging with a dopamine redirect
     modal.querySelectorAll('.dd-alt-tile').forEach(tile => {
