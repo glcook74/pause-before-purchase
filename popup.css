@@ -365,3 +365,6 @@ select {
   color: #8B8578;
   font-style: italic;
 }
+
+/* 2.0 preview */
+body{background:#faf8f1;color:#103d3b}.dd-tabs{background:#07565c;padding:6px;gap:4px}.dd-tab{color:white;border-radius:10px;min-height:44px}.dd-tab.active,.dd-tab:hover{background:#fff5df;color:#103d3b}.dd-stat-card,.dd-setting-group,.dd-saved-item{border-radius:18px;background:white}.dd-stat-card.dd-stat-teal{background:#e4f4ec}.dd-stat-card.dd-stat-gold{background:#fff3d7}.dd-stat-card.dd-stat-gold .dd-stat-num{color:#856208}.dd-points-badge{background:#f4c430;color:#103d3b}.dd-encouragement{background:#07565c;color:white;border-radius:14px;padding:14px}.dd-brand,.dd-stat-num,.dd-setting-heading{font-family:inherit}.dd-saved-btn{min-height:44px}
