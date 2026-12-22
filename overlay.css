@@ -834,3 +834,6 @@
 .dd-celebration-close:hover {
   background: #245f4a !important;
 }
+
+/* 2.0 preview */
+.dd-overlay .dd-modal{background:#faf8f1!important;border-radius:24px!important;border-top-color:#07565c!important;overflow-y:auto!important}.dd-overlay .dd-heading{color:#103d3b!important;font-size:24px!important;font-weight:700!important}.dd-overlay .dd-choice-card,.dd-overlay .dd-alt-tile{border-radius:16px!important;box-shadow:0 3px 0 #e5e2d8!important}.dd-overlay .dd-affirmation-text{color:#07565c!important}@media(prefers-reduced-motion:reduce){.dd-overlay,.dd-overlay *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
